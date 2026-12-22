@@ -1,6 +1,6 @@
 // ポモドーロタイマーService Worker
 // アプリを更新したら CACHE_VERSION の数字を上げると、確実に新しいキャッシュへ切り替わります。
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const CACHE_NAME = `pomodoro-${CACHE_VERSION}`;
 const PRECACHE = [
   './',
@@ -46,8 +46,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          // エラーページ(404・5xx)で、圏外用の控えを上書きしない
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() =>
